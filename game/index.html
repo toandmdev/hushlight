@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUSHLIGHT - a lantern-port stealth game</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="vignette"></div>
+  <div id="callouts" class="hidden"></div>
+  <div id="barks" class="hidden"></div>
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div class="where"><span id="hud-district">District 1</span><b id="hud-name">Ferry Steps</b></div>
+      <div id="hud-ledger" class="chip">Take the ledger</div>
+      <div class="counters">
+        <span title="Silver coins">Coins <b id="hud-coins">0/0</b></span>
+        <span title="Pebbles left (left click)">Pebbles <b id="hud-pebbles">3</b></span>
+        <span title="Lanterns dark">Dark lanterns <b id="hud-lanterns">0</b></span>
+        <span title="Alarms raised">Alarms <b id="hud-alerts">0</b></span>
+        <span title="Time"><b id="hud-time">0:00</b></span>
+      </div>
+    </div>
+    <div class="senses">
+      <div class="sense"><div id="hud-detect" class="gauge"></div><span id="hud-detect-label">UNSEEN</span></div>
+      <div class="sense"><div id="hud-light" class="gauge"></div><span id="hud-light-label">IN SHADOW</span></div>
+      <div class="sense"><div id="hud-noise" class="gauge noise"></div><span id="hud-stance">WALKING</span></div>
+    </div>
+    <div class="keys"><kbd>WASD</kbd> move <kbd>Shift</kbd> run <kbd>C</kbd> crouch <kbd>E</kbd> snuff <kbd>Click</kbd> pebble <kbd>Esc</kbd> pause</div>
+  </div>
+  <div id="toasts"></div>
+  <div id="overlay" class="hidden"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
