@@ -1,8 +1,8 @@
-# hushlight-stealth
+# hushlight
 
 [![make.fun · best-stealth-game-20261216-1200](https://make.fun/badge/best-stealth-game-20261216-1200.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
-[![rank](https://make.fun/badge/best-stealth-game-20261216-1200/toandmdev/hushlight-stealth/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
-[![reward](https://make.fun/badge/best-stealth-game-20261216-1200/toandmdev/hushlight-stealth/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+[![rank](https://make.fun/badge/best-stealth-game-20261216-1200/toandmdev/hushlight/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+[![reward](https://make.fun/badge/best-stealth-game-20261216-1200/toandmdev/hushlight/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 
 **HUSHLIGHT: light is the only thing that sees you.** A 3D (three.js) top-down stealth game set at night in Hoi Lam, a made-up lantern port on a river. You snuff lanterns to make shadow, but any guard who walks past a cold lantern goes over to relight it. So every lantern you put out is also a lure.
 
