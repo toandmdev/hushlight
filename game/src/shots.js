@@ -35,6 +35,9 @@ const SHOTS = {
     m.pebbles = 2;
     m.stats.snuffed = 1;
     m.rebuildLight();
+    // the route walked so far: from the start along the south wall, past the lit lantern, into shadow
+    const walked = [[2.6, 15.4], [4.6, 16.2], [8.2, 16.0], [10.3, 14.6], [12.6, 15.7], [15.4, 15.6], [p.x, p.z]];
+    game.playerView.seedTrail(walked, (x, z) => m.light.exposure(x, z) > 0.5);
     game.effects.ring('step', p.x, p.z, 0.6);
     game.effects.ring('guardStep', bao.x + 0.2, bao.z, 1.1);
     game.effects.ring('guardStep', khanh.x, khanh.z, 1.1);

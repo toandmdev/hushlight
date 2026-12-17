@@ -6,6 +6,10 @@ import { COLORS } from './config.js';
 import { CONE_RAYS, coneRays } from './vision.js';
 import { groundRing } from './stage.js';
 
+const TRAIL_PRINTS = 40;
+const TRAIL_STRIDE = 0.42;
+const TRAIL_LIFE = 6;
+
 const STATE_COLOR = {
   patrol: COLORS.coneCalm, return: COLORS.coneCalm, relight: COLORS.coneCalm,
   suspicious: COLORS.coneSuspicious, investigate: COLORS.coneSuspicious,
@@ -21,20 +25,84 @@ export class PlayerView {
     sash.position.y = 0.42;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshLambertMaterial({ color: 0xd9a77e }));
     head.position.y = 0.86;
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.22, 20), new THREE.MeshLambertMaterial({ color: 0xf3dc98, emissive: 0x4a3c1c }));
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.22, 20), new THREE.MeshLambertMaterial({ color: 0x2fbfa8, emissive: 0x0d4a40 }));
     hat.position.y = 1.0;
     const nose = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.08), new THREE.MeshLambertMaterial({ color: 0x2fbfa8 }));
     nose.position.set(0.3, 0.42, 0);
     this.body = new THREE.Group();
     this.body.add(cloak, sash, head, hat, nose);
-    this.ring = groundRing(0.44, 0.56, COLORS.player, 0.9);
-    this.body.scale.set(1.3, 1, 1.3);
+    this.ring = groundRing(0.56, 0.74, COLORS.player, 0.95);
+    this.body.scale.set(1.7, 1.3, 1.7);
     g.add(this.body, this.ring);
     scene.add(g);
     this.group = g;
+    this.makeTrail(scene);
+  }
+
+  // Footprints the thief leaves for a few seconds: teal where the ground was dark, amber where
+  // a lantern lit them up, so the player can read back which stretch of the route was exposed.
+  makeTrail(scene) {
+    const geo = new THREE.CircleGeometry(0.11, 10);
+    geo.rotateX(-Math.PI / 2);
+    geo.scale(1, 1, 1.6);
+    this.prints = [];
+    for (let i = 0; i < TRAIL_PRINTS; i++) {
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: COLORS.player, transparent: true, opacity: 0, depthWrite: false }));
+      mesh.renderOrder = 1;
+      mesh.visible = false;
+      scene.add(mesh);
+      this.prints.push({ mesh, age: TRAIL_LIFE });
+    }
+    this.nextPrint = 0;
+    this.lastPrint = null;
+    this.leftFoot = false;
+    this.lastTime = null;
+  }
+
+  stamp(x, z, heading, lit, age = 0) {
+    const pr = this.prints[this.nextPrint];
+    this.nextPrint = (this.nextPrint + 1) % this.prints.length;
+    this.leftFoot = !this.leftFoot;
+    const side = this.leftFoot ? 0.11 : -0.11;
+    pr.mesh.position.set(x - Math.sin(heading) * side, 0.03, z + Math.cos(heading) * side);
+    pr.mesh.rotation.y = -heading + Math.PI / 2;
+    pr.mesh.material.color.setHex(lit ? 0xffb347 : COLORS.player);
+    pr.mesh.visible = true;
+    pr.age = age;
+    this.lastPrint = { x, z };
+  }
+
+  /** Lay down an already-walked route (used when a scene starts mid-run). */
+  seedTrail(points, isLit) {
+    const steps = [];
+    for (let i = 1; i < points.length; i++) {
+      const [ax, az] = points[i - 1], [bx, bz] = points[i];
+      const len = Math.hypot(bx - ax, bz - az);
+      const heading = Math.atan2(bz - az, bx - ax);
+      for (let d = 0; d < len; d += TRAIL_STRIDE) steps.push([ax + ((bx - ax) * d) / len, az + ((bz - az) * d) / len, heading]);
+    }
+    const shown = steps.slice(-TRAIL_PRINTS);
+    shown.forEach(([x, z, h], i) => this.stamp(x, z, h, isLit(x, z), (shown.length - 1 - i) * 0.12));
+  }
+
+  updateTrail(p, exposure, dt) {
+    if (p.moving && !p.hidden) {
+      const lp = this.lastPrint;
+      if (!lp || Math.hypot(p.x - lp.x, p.z - lp.z) >= TRAIL_STRIDE) this.stamp(p.x, p.z, p.facing, exposure > 0.5);
+    }
+    for (const pr of this.prints) {
+      if (!pr.mesh.visible) continue;
+      pr.age += dt;
+      const k = pr.age / TRAIL_LIFE;
+      if (k >= 1) { pr.mesh.visible = false; continue; }
+      pr.mesh.material.opacity = 0.75 * (1 - k * k);
+    }
   }
 
   update(p, exposure, time) {
+    const dt = this.lastTime === null ? 0 : Math.min(0.1, time - this.lastTime);
+    this.lastTime = time;
+    this.updateTrail(p, exposure, dt);
     this.group.position.set(p.x, 0, p.z);
     this.body.rotation.y = -p.facing;
     const target = p.stance === 'crouch' ? 0.8 : 1.3;
@@ -216,8 +284,8 @@ export class GuardView {
     this.outer.material.color.setHex(col);
     this.inner.material.color.setHex(col);
     this.edge.material.color.setHex(col);
-    this.outer.material.opacity = 0.13 + heat * 0.12 + pulse;
-    this.inner.material.opacity = 0.24 + heat * 0.14 + pulse;
+    this.outer.material.opacity = 0.2 + heat * 0.12 + pulse;
+    this.inner.material.opacity = 0.34 + heat * 0.14 + pulse;
     this.ring.material.color.setHex(g.state === 'alert' ? 0xff2a20 : g.sus > 0.3 ? 0xffc233 : 0xff6a4a);
 
     this.badge.position.set(g.x, (g.kindId === 'tower' ? 3.0 : 2.0), g.z);

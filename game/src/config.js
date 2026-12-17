@@ -45,7 +45,7 @@ export const DETECT = {
 };
 
 export const COLORS = {
-  coneCalm: 0xfff3c4,
+  coneCalm: 0xd8ecff,
   coneSuspicious: 0xffc233,
   coneAlert: 0xff3b30,
   coneSearch: 0xff8a3d,
