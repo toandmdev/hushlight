@@ -12,6 +12,7 @@ export function tutorialCallouts(m) {
     { html: '<b>LANTERN</b> <kbd>E</kbd> snuff it; a guard comes to relight', x: 10.5, z: 13.5, y: 1.8, cls: 'lantern' },
     { html: '<b>EXIT</b> the sampan', x: 24.5, z: 2.4, y: 0, cls: 'exit below' },
   ];
+  list.push({ html: '<b>PATROL</b> a fixed loop: learn it, wait at the rings', x: 8.2, z: 5.3, y: 0, cls: 'guard below' });
   if (m.time > 8) list.push({ html: '<b>TRAIL</b> amber steps were lit', x: 8.6, z: 16.3, y: 0, cls: 'shadow below' });
   if (!m.ledger.taken) list.push({ html: '<b>LEDGER</b> take it', x: m.ledger.x, z: m.ledger.z, y: 1.2, cls: 'ledger' });
   return list;

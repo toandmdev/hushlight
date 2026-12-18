@@ -14,6 +14,7 @@ import { tutorialCallouts } from './tutorial.js';
 import { makeRng } from './rng.js';
 import { NOISE } from './config.js';
 import { runShot } from './shots.js';
+import { PatrolTrails } from './routes.js';
 
 const IDLE = { moveX: 0, moveZ: 0, run: false, crouchToggled: false, interact: false, throwAt: null };
 
@@ -55,6 +56,8 @@ export class Game {
     this.playerView = new PlayerView(this.stage.scene);
     this.playerView.group.visible = !attract;
     this.guardViews = this.mission.guards.map((g) => new GuardView(this.stage.scene, g));
+    this.patrolTrails = new PatrolTrails(this.stage.scene, this.mission.grid, this.mission.guards);
+    this.patrolTrails.group.visible = !attract;
     this.effects = new Effects(this.stage.scene, makeRng(seed + 99));
     this.hud.setDistrict(this.mission);
     this.endTimer = 0;
@@ -190,6 +193,7 @@ export class Game {
     const exposure = m.light.exposure(m.player.x, m.player.z);
     this.playerView.update(m.player, exposure, this.stage.time);
     for (const v of this.guardViews) v.update(m.grid, this.stage.time);
+    this.patrolTrails.update(m.player, this.stage.time);
     this.effects.update(dt);
     if (this.mode === 'play' || this.mode === 'shot') {
       this.hud.update(m, exposure, this.lastNoise);
